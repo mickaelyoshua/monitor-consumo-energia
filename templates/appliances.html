@@ -1,0 +1,71 @@
+{% extends "base.html" %} {% block title %}Aparelhos - Monitor de Energia{%
+endblock %} {% block content %}
+<h1>Aparelhos</h1>
+<form
+  hx-post="/appliances"
+  hx-target="#appliance-list"
+  hx-swap="beforeend"
+  hx-on::after-request="this.reset()"
+>
+  <div class="grid">
+    <label>
+      Nome
+      <input type="text" name="name" placeholder="Ex: Geladeira" required />
+    </label>
+    <label>
+      Potência (W)
+      <input
+        type="number"
+        name="power_watts"
+        placeholder="Ex: 150"
+        min="1"
+        required
+      />
+    </label>
+    <label>
+      Uso diário (min)
+      <input
+        type="number"
+        name="daily_usage_minutes"
+        placeholder="Ex: 1440"
+        min="1"
+        required
+      />
+    </label>
+  </div>
+  <button type="submit">Adicionar aparelho</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Potência</th>
+      <th>Uso diário</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="appliance-list">
+    {% for a in appliances %}
+    <tr id="appliance-{{ a.id }}">
+      <td>{{ a.name }}</td>
+      <td>{{ a.power_watts }} W</td>
+      <td>{{ a.daily_usage_minutes }} min</td>
+      <td>
+        <button
+          class="outline secondary"
+          hx-delete="/appliances/{{ a.id }}"
+          hx-target="#appliance-{{ a.id }}"
+          hx-swap="delete"
+        >
+          Remover
+        </button>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if appliances.is_empty() %}
+<p>Nenhum aparelho cadastrado ainda.</p>
+{% endif %} {% endblock %}

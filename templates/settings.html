@@ -1,0 +1,26 @@
+{% extends "base.html" %} {% block title %}Configurações — Monitor de Energia{%
+endblock %} {% block content %}
+<h1>Configurações</h1>
+<article>
+  <header>Tarifa de energia</header>
+  <p>Valor atual: <strong>{{ current_tariff }}</strong> por kWh</p>
+  <form
+    hx-post="/settings/tariff"
+    hx-target="#tariff-message"
+    hx-swap="innerHTML"
+  >
+    <label>
+      Nova tarifa (centavos por kWh, ex: 65600 = R$ 0.656)
+      <input
+        type="number"
+        name="tariff_cents_per_kwh"
+        value="{{ current_tariff_raw }}"
+        min="1"
+        required
+      />
+    </label>
+    <button type="submit">Salvar</button>
+  </form>
+  <div id="tariff-message"></div>
+</article>
+{% endblock %}

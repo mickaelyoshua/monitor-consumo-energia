@@ -1,0 +1,15 @@
+<tr id="appliance-{{ appliance.id }}">
+  <td>{{ appliance.name }}</td>
+  <td>{{ appliance.power_watts }} W</td>
+  <td>{{ appliance.daily_usage_minutes }} min</td>
+  <td>
+    <button
+      class="outline secondary"
+      hx-delete="/appliances/{{ appliance.id }}"
+      hx-target="#appliance-{{ appliance.id }}"
+      hx-swap="delete"
+    >
+      Remover
+    </button>
+  </td>
+</tr>

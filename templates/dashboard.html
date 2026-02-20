@@ -1,0 +1,57 @@
+{% extends "base.html" %} {% block title %}Dashboard - Monitor de Energia{%
+endblock %} {% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+  <article>
+    <header>Aparelhos cadastrados</header>
+    <p><strong>{{ appliance_count }}</strong></p>
+  </article>
+  <article>
+    <header>Consumo mensal estimado</header>
+    <p><strong>{{ total_monthly_kwh }} kWh</strong></p>
+  </article>
+  <article>
+    <header>Custo mensal estimado</header>
+    <p><strong>{{ total_monthly_cost }}</strong></p>
+  </article>
+</div>
+
+<h2>Ranking de consumo</h2>
+
+{% if ranking.is_empty() %}
+<p>
+  Nenhum aparelho cadastrado. <a href="/appliances">Adicione um aparelho</a>.
+</p>
+{% else %}
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Aparelho</th>
+      <th>Potência</th>
+      <th>Uso diário</th>
+      <th>Consumo mensal</th>
+      <th>Custo mensal</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in ranking %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ item.name }}</td>
+      <td>{{ item.power_watts }} W</td>
+      <td>{{ item.daily_usage_minutes }} min</td>
+      <td>{{ item.monthly_kwh_display }} kWh</td>
+      <td>{{ item.monthly_cost_display }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<h2>Dicas de economia</h2>
+<ul>
+  {% for tip in tips %}
+  <li>{{ tip }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

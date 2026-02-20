@@ -1,0 +1,40 @@
+{% extends "base.html" %} {% block title %}Histórico — Monitor de Energia{%
+endblock %} {% block content %}
+<h1>Histórico Mensal</h1>
+<button
+  hx-post="/history/snapshot"
+  hx-target="#snapshot-list"
+  hx-swap="afterbegin"
+>
+  Salvar snapshot do mês atual
+</button>
+
+{% if snapshots.is_empty() %}
+<p>Nenhum snapshot salvo ainda.</p>
+{% else %}
+<table>
+  <thead>
+    <tr>
+      <th>Mês</th>
+      <th>Consumo (kWh)</th>
+      <th>Custo</th>
+      <th>Gráfico</th>
+    </tr>
+  </thead>
+  <tbody id="snapshot-list">
+    {% for s in snapshots %}
+    <tr>
+      <td>{{ s.month }}</td>
+      <td>{{ s.total_kwh_display }} kWh</td>
+      <td>{{ s.total_cost_display }}</td>
+      <td>
+        <div
+          class="bar"
+          style="width: {{ s.bar_percent }}%; min-width: 4px;"
+        ></div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %} {% endblock %}
