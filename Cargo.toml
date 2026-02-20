@@ -1,0 +1,15 @@
+[package]
+name = "monitor-consumo-energia"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8"
+askama = "0.15"
+askama_web = { version = "0.15", features = ["axum-0.8"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate"] }
+tower-http = { version = "0.6", features = ["fs"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+chrono = { version = "0.4", features = ["serde"] }
