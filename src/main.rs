@@ -1,10 +1,5 @@
+use monitor_consumo_energia::routes;
 use sqlx::sqlite::SqlitePoolOptions;
-
-pub mod calc;
-pub mod db;
-pub mod errors;
-pub mod models;
-pub mod routes;
 
 #[tokio::main]
 async fn main() {
