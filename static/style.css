@@ -1,0 +1,17 @@
+:root {
+  --pico-primary: #2e7d32;
+  --pico-primary-hover: #1b5e20;
+}
+
+.bar {
+  height: 1rem;
+  background-color: var(--pico-primary);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+footer {
+  margin-top: 4rem;
+  text-align: center;
+  opacity: 0.6;
+}
