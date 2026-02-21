@@ -96,3 +96,10 @@ pub fn generate_tips(appliances: &[ApplianceWithConsumption]) -> Vec<String> {
 
     tips
 }
+
+/// Format cents to "R$X,XX".
+pub fn format_cost(cents: i64) -> String {
+    let reais = cents / 100;
+    let centavos = (cents % 100).abs();
+    format!("R$ {},{:02}", reais, centavos)
+}

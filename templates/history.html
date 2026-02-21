@@ -9,9 +9,6 @@ endblock %} {% block content %}
   Salvar snapshot do mês atual
 </button>
 
-{% if snapshots.is_empty() %}
-<p>Nenhum snapshot salvo ainda.</p>
-{% else %}
 <table>
   <thead>
     <tr>
@@ -37,4 +34,4 @@ endblock %} {% block content %}
     {% endfor %}
   </tbody>
 </table>
-{% endif %} {% endblock %}
+{% endblock %}
