@@ -1,0 +1,13 @@
+{% for s in snapshots %}
+<tr>
+  <td>{{ s.month }}</td>
+  <td>{{ s.total_kwh_display }} kWh</td>
+  <td>{{ s.total_cost_display }}</td>
+  <td>
+    <div
+      class="bar"
+      style="width: {{ s.bar_percent }}%; min-width: 4px;"
+    ></div>
+  </td>
+</tr>
+{% endfor %}

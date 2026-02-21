@@ -4,7 +4,7 @@ endblock %} {% block content %}
 <button
   hx-post="/history/snapshot"
   hx-target="#snapshot-list"
-  hx-swap="afterbegin"
+  hx-swap="innerHTML"
 >
   Salvar snapshot do mês atual
 </button>

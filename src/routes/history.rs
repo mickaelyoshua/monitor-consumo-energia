@@ -14,9 +14,9 @@ pub struct HistoryTemplate {
 }
 
 #[derive(Template, WebTemplate)]
-#[template(path = "partials/snapshot_row.html")]
-pub struct SnapshotRowTemplate {
-    pub snapshot: SnapshotDisplay,
+#[template(path = "partials/snapshot_list.html")]
+pub struct SnapshotListTemplate {
+    pub snapshots: Vec<SnapshotDisplay>,
 }
 
 pub async fn list(State(pool): State<SqlitePool>) -> Result<HistoryTemplate, AppError> {
@@ -50,7 +50,7 @@ pub async fn list(State(pool): State<SqlitePool>) -> Result<HistoryTemplate, App
 
 pub async fn create_snapshot(
     State(pool): State<SqlitePool>,
-) -> Result<SnapshotRowTemplate, AppError> {
+) -> Result<SnapshotListTemplate, AppError> {
     let appliances = db::list_appliances(&pool).await?;
     let settings = db::get_settings(&pool).await?;
 
@@ -64,14 +64,32 @@ pub async fn create_snapshot(
     db::save_snapshot(&pool, &month, total_kwh, total_cost_cents).await?;
     info!(%month, total_kwh, total_cost_cents, "monthly snapshot saved");
 
-    // bar_percent is 100 because this row is rendered in isolation via HTMX;
-    // the true relative width is only known when the full list is fetched.
-    let snapshot = SnapshotDisplay {
-        month,
-        total_kwh_display: format!("{:.2}", total_kwh),
-        total_cost_display: calc::format_cost(total_cost_cents),
-        bar_percent: 100,
-    };
+    // Re-fetch all snapshots so the HTMX response replaces the full list
+    // with correct relative bar widths and no duplicates.
+    let snapshots = db::list_snapshots(&pool).await?;
 
-    Ok(SnapshotRowTemplate { snapshot })
+    let max_kwh = snapshots
+        .iter()
+        .map(|s| s.total_kwh)
+        .fold(0.0_f64, f64::max);
+
+    let snapshots: Vec<SnapshotDisplay> = snapshots
+        .iter()
+        .map(|s| {
+            let bar_percent = if max_kwh > 0. {
+                (s.total_kwh / max_kwh * 100.) as u32
+            } else {
+                0
+            };
+
+            SnapshotDisplay {
+                month: s.month.clone(),
+                total_kwh_display: format!("{:.2}", s.total_kwh),
+                total_cost_display: calc::format_cost(s.total_cost_cents),
+                bar_percent,
+            }
+        })
+        .collect();
+
+    Ok(SnapshotListTemplate { snapshots })
 }
