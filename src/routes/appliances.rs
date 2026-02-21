@@ -6,6 +6,7 @@ use axum::{
     http::StatusCode,
 };
 use sqlx::SqlitePool;
+use tracing::info;
 
 use crate::{
     db,
@@ -35,6 +36,7 @@ pub async fn create(
     Form(input): Form<NewAppliance>,
 ) -> Result<ApplianceRowTemplate, AppError> {
     let appliance = db::create_appliance(&pool, &input).await?;
+    info!(id = appliance.id, name = %appliance.name, "appliance created");
     Ok(ApplianceRowTemplate { appliance })
 }
 
@@ -43,5 +45,6 @@ pub async fn delete(
     Path(id): Path<i64>,
 ) -> Result<StatusCode, AppError> {
     db::delete_appliance(&pool, id).await?;
+    info!(id, "appliance deleted");
     Ok(StatusCode::OK)
 }

@@ -2,6 +2,7 @@ use askama::Template;
 use askama_web::WebTemplate;
 use axum::{Form, extract::State, response::Html};
 use sqlx::SqlitePool;
+use tracing::info;
 
 use crate::{db, errors::AppError, models::UpdateTariff};
 
@@ -26,6 +27,7 @@ pub async fn update_tariff(
     Form(input): Form<UpdateTariff>,
 ) -> Result<Html<String>, AppError> {
     db::update_tariff(&pool, input.tariff_cents_per_kwh).await?;
+    info!(tariff = input.tariff_cents_per_kwh, "tariff updated");
 
     Ok(Html(format!(
         "<p>✅ Tarifa atualizada para {}!</p>",
@@ -33,7 +35,11 @@ pub async fn update_tariff(
     )))
 }
 
-/// Format tariff from internal representation to "R$ 0,XXX".
+/// Format tariff from internal representation to "R$ X,XXX".
+///
+/// The tariff is stored as centavos × 1000 (e.g. 65600), so dividing by
+/// 100_000 converts to reais (0.656). This differs from [`calc::format_cost`]
+/// which divides by 100 because costs are plain centavos.
 fn format_tariff(cents_per_kwh: i64) -> String {
     let value = cents_per_kwh as f64 / 100_000.;
     format!("R$ {:.3}", value).replace('.', ",")

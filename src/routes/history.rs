@@ -3,6 +3,7 @@ use askama_web::WebTemplate;
 use axum::extract::State;
 use chrono::Local;
 use sqlx::SqlitePool;
+use tracing::info;
 
 use crate::{calc, db, errors::AppError, models::SnapshotDisplay};
 
@@ -61,7 +62,10 @@ pub async fn create_snapshot(
     let month = Local::now().format("%Y-%m").to_string();
 
     db::save_snapshot(&pool, &month, total_kwh, total_cost_cents).await?;
+    info!(%month, total_kwh, total_cost_cents, "monthly snapshot saved");
 
+    // bar_percent is 100 because this row is rendered in isolation via HTMX;
+    // the true relative width is only known when the full list is fetched.
     let snapshot = SnapshotDisplay {
         month,
         total_kwh_display: format!("{:.2}", total_kwh),
