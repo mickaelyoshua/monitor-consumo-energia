@@ -27,8 +27,14 @@ pub async fn index(State(pool): State<SqlitePool>) -> Result<DashboardTemplate, 
     let total_monthly_cost_cents: i64 = enriched.iter().map(|a| a.monthly_cost_cents).sum();
 
     // Sort by monthly_kwh descending for ranking.
+    // NaN is impossible here (values derive from integer watts × minutes),
+    // so partial_cmp always returns Some.
     let mut sorted = enriched;
-    sorted.sort_by(|a, b| b.monthly_kwh.partial_cmp(&a.monthly_kwh).unwrap());
+    sorted.sort_by(|a, b| {
+        b.monthly_kwh
+            .partial_cmp(&a.monthly_kwh)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
 
     let ranking: Vec<RankingItem> = sorted
         .iter()

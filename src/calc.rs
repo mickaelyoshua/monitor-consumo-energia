@@ -11,7 +11,11 @@ pub fn monthly_kwh(daily: f64) -> f64 {
     daily * 30.
 }
 
-/// Calculate cost in cents from kWh and tariff.
+/// Calculate cost in centavos from kWh and tariff.
+///
+/// The tariff is stored as centavos-per-kWh × 1000 so that sub-centavo
+/// precision is kept without floats (e.g. 65600 = R$ 0.656/kWh).
+/// Dividing by 1000 here converts back to actual centavos.
 pub fn cost_cents(kwh: f64, tariff_cents_per_kwh: i64) -> i64 {
     (kwh * tariff_cents_per_kwh as f64 / 1_000.).round() as i64
 }
@@ -42,6 +46,9 @@ pub fn enrich_appliances(
 }
 
 /// Generate personalized energy-saving tips based on appliance usage.
+///
+/// Tips are matched by Portuguese appliance names (case-insensitive), so new
+/// rules must use the pt-BR keywords that users are likely to type.
 pub fn generate_tips(appliances: &[ApplianceWithConsumption]) -> Vec<String> {
     let mut tips = Vec::new();
 

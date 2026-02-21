@@ -1,3 +1,6 @@
+//! Database queries. Each function takes a shared [`SqlitePool`] reference
+//! and maps rows to domain types via [`sqlx::FromRow`].
+
 use sqlx::SqlitePool;
 
 use crate::models::{Appliance, MonthlySnapshot, NewAppliance, Settings};
@@ -50,6 +53,8 @@ pub async fn list_snapshots(pool: &SqlitePool) -> Result<Vec<MonthlySnapshot>, s
         .await
 }
 
+/// Save (or overwrite) a monthly snapshot. If a snapshot for the given month
+/// already exists, the totals are replaced via `ON CONFLICT ... DO UPDATE`.
 pub async fn save_snapshot(
     pool: &SqlitePool,
     month: &str,
