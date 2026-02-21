@@ -9,16 +9,37 @@ Projeto de extensao universitaria (Ciencia da Computacao) — tema **"Inovacao e
 - Cadastro de eletrodomesticos com potencia (W) e tempo de uso diario
 - Calculo de consumo em kWh e custo estimado em R$
 - Ranking dos aparelhos que mais consomem
-- Dicas personalizadas para reducao de consumo
-- Comparativo mensal de evolucao do consumo
+- Dicas personalizadas para reducao de consumo (chuveiro, ar-condicionado, computador, etc.)
+- Historico mensal com grafico de barras comparativo
+- Configuracao de tarifa de energia (R$/kWh)
+- Interface interativa com HTMX (sem recarregar a pagina)
 
 ## Stack
 
-| Camada   | Tecnologia             |
-|----------|------------------------|
-| Backend  | Rust + Axum            |
+| Camada   | Tecnologia                |
+|----------|---------------------------|
+| Backend  | Rust + Axum               |
 | Frontend | Askama (templates) + HTMX |
-| Banco    | SQLite (SQLx)          |
+| Banco    | SQLite (SQLx)             |
+| CSS      | Pico CSS (tema verde)     |
+
+## Estrutura do projeto
+
+```
+src/
+  main.rs           — entrypoint, configura servidor
+  lib.rs            — raiz da lib, re-exporta modulos
+  models.rs         — structs de dominio
+  errors.rs         — tipo de erro unificado
+  calc.rs           — logica de calculo e dicas
+  db.rs             — queries SQLx
+  routes/           — handlers HTTP
+templates/          — templates Askama
+  partials/         — fragmentos HTMX
+static/             — CSS
+migrations/         — schema SQL
+tests/              — testes de integracao
+```
 
 ## Pre-requisitos
 
@@ -37,6 +58,21 @@ cargo run
 
 # Acessar no navegador
 # http://localhost:3000
+```
+
+As migracoes do banco rodam automaticamente ao iniciar o servidor.
+
+## Testes
+
+```bash
+# Testes unitarios e de integracao
+cargo test
+
+# Lint
+cargo clippy
+
+# Verificar formatacao
+cargo fmt --check
 ```
 
 ## Licenca
