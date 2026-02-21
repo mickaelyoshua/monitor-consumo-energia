@@ -13,7 +13,7 @@ pub fn monthly_kwh(daily: f64) -> f64 {
 
 /// Calculate cost in cents from kWh and tariff.
 pub fn cost_cents(kwh: f64, tariff_cents_per_kwh: i64) -> i64 {
-    (kwh * tariff_cents_per_kwh as f64 / 100_000.).round() as i64
+    (kwh * tariff_cents_per_kwh as f64 / 1_000.).round() as i64
 }
 
 /// Enrich a list of appliances with calculated consumption fields.
